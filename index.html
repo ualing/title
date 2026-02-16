@@ -15,42 +15,37 @@
         }
     </script>
     <style>
-        /* 避免載入時閃爍 */
         body { opacity: 0; transition: opacity 0.5s; }
+        .btn-press:active { transform: translateY(2px); box-shadow: none !important; }
+        .lcd-text { font-family: 'Courier New', Courier, monospace; letter-spacing: 0.05em; }
     </style>
 </head>
-<body class="bg-stone-100" onload="document.body.style.opacity='1'">
+<body class="bg-stone-200" onload="document.body.style.opacity='1'">
     <div id="root"></div>
 
     <script type="module">
         import React, { useState, useEffect } from 'react';
         import { createRoot } from 'react-dom/client';
-        import { RotateCcw, ArrowLeft, Copy, User, HelpCircle } from 'lucide-react';
+        import { RotateCcw, ArrowLeft, Copy, User, Volume2, Calculator } from 'lucide-react';
 
         // --- 核心資料庫 (Relationship Database) ---
         const RELATIONSHIP_DATA = {
-            // ==========================================
-            // 0. 核心直系 (Core Lineage)
-            // ==========================================
+            // 直系
             '': ['自己', '自己'],
             'f': ['父親', '父親'],
             'm': ['母親', '母親'],
-            'h': ['老公', '老公'],
-            'w': ['老婆', '老婆'],
+            'h': ['老公 (丈夫)', '老公 (丈夫)'],
+            'w': ['老婆 (妻子)', '老婆 (妻子)'],
             's': ['兒子', '兒子'],
             'd': ['女兒', '女兒'],
-
-            // ==========================================
-            // 1. 祖輩 (Grandparents Generation)
-            // ==========================================
+            
+            // 祖輩
             'f,f': ['爺爺 (祖父)', '爺爺 (祖父)'],
             'f,m': ['奶奶 (祖母)', '奶奶 (祖母)'],
             'm,f': ['外公 (外祖父)', '外公 (外祖父)'],
             'm,m': ['外婆 (外祖母)', '外婆 (外祖母)'],
 
-            // ==========================================
-            // 2. 曾祖輩 (Great-Grandparents)
-            // ==========================================
+            // 曾祖輩
             'f,f,f': ['曾祖父', '曾祖父'],
             'f,f,m': ['曾祖母', '曾祖母'],
             'f,m,f': ['曾外祖父', '曾外祖父'],
@@ -60,55 +55,19 @@
             'm,m,f': ['外曾外祖父', '外曾外祖父'],
             'm,m,m': ['外曾外祖母', '外曾外祖母'],
 
-            // ==========================================
-            // 3. 高祖輩 (Great-Great-Grandparents)
-            // ==========================================
+            // 高祖輩
             'f,f,f,f': ['高祖父', '高祖父'],
             'f,f,f,m': ['高祖母', '高祖母'],
-            'f,f,m,f': ['高外祖父', '高外祖父'],
-            'f,f,m,m': ['高外祖母', '高外祖母'],
-            'f,m,f,f': ['外高祖父', '外高祖父'],
-            'f,m,f,m': ['外高祖母', '外高祖母'],
-            'f,m,m,f': ['外高外祖父', '外高外祖父'],
-            'f,m,m,m': ['外高外祖母', '外高外祖母'],
-            'm,f,f,f': ['外高祖父', '外高祖父'],
-            'm,f,f,m': ['外高祖母', '外高祖母'],
             'm,f,m,f': ['外高外祖父', '外高外祖父'],
             'm,f,m,m': ['外高外祖母', '外高外祖母'],
-            'm,m,f,f': ['外高外祖父', '外高外祖父'],
-            'm,m,f,m': ['外高外祖母', '外高外祖母'],
-            'm,m,m,f': ['外高外祖父', '外高外祖父'],
-            'm,m,m,m': ['外高外祖母', '外高外祖母'],
 
-            // ==========================================
-            // 4. 更高輩份 (Ancestors)
-            // ==========================================
-            'f,f,f,f,f': ['天祖父', '天祖父'],
-            'f,f,f,f,m': ['天祖母', '天祖母'],
-            'f,f,f,f,f,f': ['烈祖父', '烈祖父'],
-            'f,f,f,f,f,m': ['烈祖母', '烈祖母'],
-
-            // ==========================================
-            // 5. 孫輩與後代 (Descendants)
-            // ==========================================
-            's,s': ['孫子', '孫子'],
-            's,d': ['孫女', '孫女'],
-            'd,s': ['外孫', '外孫'],
-            'd,d': ['外孫女', '外孫女'],
-            's,s,w': ['孫媳婦', '孫媳婦'],
-            's,d,h': ['孫女婿', '孫女婿'],
-            'd,s,w': ['外孫媳', '外孫媳'],
-            'd,d,h': ['外孫婿', '外孫婿'],
-            's,s,s': ['曾孫', '曾孫'],
-            's,s,d': ['曾孫女', '曾孫女'],
-            'd,s,s': ['外曾孫', '外曾孫'],
-            's,s,s,s': ['玄孫', '玄孫'],
-            's,s,s,s,s': ['來孫', '來孫'],
-            's,s,s,s,s,s': ['昆孫', '昆孫'],
-
-            // ==========================================
-            // 6. 父母的兄弟姊妹 (Uncles & Aunts)
-            // ==========================================
+            // 曾祖輩旁系
+            'f,f,f,ob': ['曾伯公 (曾伯祖父)', '曾伯公 (曾伯祖父)'],
+            'f,f,f,lb': ['曾叔公 (曾叔祖父)', '曾叔公 (曾叔祖父)'],
+            'f,f,f,os': ['曾祖姑婆', '曾祖姑婆'],
+            'f,f,f,ls': ['曾祖姑婆', '曾祖姑婆'],
+            
+            // 伯叔姑舅姨 (第一層旁系)
             'f,ob': ['伯父 (阿伯)', '伯父 (阿伯)'],
             'f,ob,w': ['伯母', '伯母'],
             'f,lb': ['叔叔', '叔叔'],
@@ -126,45 +85,44 @@
             'm,ls': ['阿姨', '阿姨'],
             'm,ls,h': ['姨丈', '姨丈'],
 
-            // ==========================================
-            // 7. 祖父母的兄弟姊妹 (Grand Uncles/Aunts)
-            // ==========================================
+            // 祖父母的兄弟姊妹 (第二層旁系)
             'f,f,ob': ['伯公 (伯祖父)', '伯公 (伯祖父)'],
             'f,f,ob,w': ['伯婆 (伯祖母)', '伯婆 (伯祖母)'],
             'f,f,lb': ['叔公 (叔祖父)', '叔公 (叔祖父)'],
             'f,f,lb,w': ['叔婆 (叔祖母)', '叔婆 (叔祖母)'],
             'f,f,os': ['姑婆 (祖姑母)', '姑婆 (祖姑母)'],
-            'f,f,os,h': ['姑丈公 (祖姑丈)', '姑丈公 (祖姑丈)'],
+            'f,f,os,h': ['姑丈公', '姑丈公'],
             'f,f,ls': ['姑婆 (祖姑母)', '姑婆 (祖姑母)'],
-            'f,f,ls,h': ['姑丈公 (祖姑丈)', '姑丈公 (祖姑丈)'],
+            'f,f,ls,h': ['姑丈公', '姑丈公'],
+            
             'f,m,ob': ['舅公 (舅祖父)', '舅公 (舅祖父)'],
             'f,m,ob,w': ['舅婆 (舅祖母)', '舅婆 (舅祖母)'],
             'f,m,lb': ['舅公 (舅祖父)', '舅公 (舅祖父)'],
             'f,m,lb,w': ['舅婆 (舅祖母)', '舅婆 (舅祖母)'],
             'f,m,os': ['姨婆 (姨祖母)', '姨婆 (姨祖母)'],
-            'f,m,os,h': ['姨丈公 (姨祖丈)', '姨丈公 (姨祖丈)'],
+            'f,m,os,h': ['姨丈公', '姨丈公'],
             'f,m,ls': ['姨婆 (姨祖母)', '姨婆 (姨祖母)'],
-            'f,m,ls,h': ['姨丈公 (姨祖丈)', '姨丈公 (姨祖丈)'],
+            'f,m,ls,h': ['姨丈公', '姨丈公'],
+
             'm,f,ob': ['外伯公 (外伯祖父)', '外伯公 (外伯祖父)'],
             'm,f,ob,w': ['外伯婆 (外伯祖母)', '外伯婆 (外伯祖母)'],
             'm,f,lb': ['外叔公 (外叔祖父)', '外叔公 (外叔祖父)'],
             'm,f,lb,w': ['外叔婆 (外叔祖母)', '外叔婆 (外叔祖母)'],
             'm,f,os': ['外姑婆 (外祖姑母)', '外姑婆 (外祖姑母)'],
-            'm,f,os,h': ['外姑丈公 (外祖姑丈)', '外姑丈公 (外祖姑丈)'],
+            'm,f,os,h': ['外姑丈公', '外姑丈公'],
             'm,f,ls': ['外姑婆 (外祖姑母)', '外姑婆 (外祖姑母)'],
-            'm,f,ls,h': ['外姑丈公 (外祖姑丈)', '外姑丈公 (外祖姑丈)'],
+            'm,f,ls,h': ['外姑丈公', '外姑丈公'],
+
             'm,m,ob': ['外舅公 (外舅祖父)', '外舅公 (外舅祖父)'],
             'm,m,ob,w': ['外舅婆 (外舅祖母)', '外舅婆 (外舅祖母)'],
             'm,m,lb': ['外舅公 (外舅祖父)', '外舅公 (外舅祖父)'],
             'm,m,lb,w': ['外舅婆 (外舅祖母)', '外舅婆 (外舅祖母)'],
             'm,m,os': ['外姨婆 (外姨祖母)', '外姨婆 (外姨祖母)'],
-            'm,m,os,h': ['外姨丈公 (外姨祖丈)', '外姨丈公 (外姨祖丈)'],
+            'm,m,os,h': ['外姨丈公', '外姨丈公'],
             'm,m,ls': ['外姨婆 (外姨祖母)', '外姨婆 (外姨祖母)'],
-            'm,m,ls,h': ['外姨丈公 (外姨祖丈)', '外姨丈公 (外姨祖丈)'],
+            'm,m,ls,h': ['外姨丈公', '外姨丈公'],
 
-            // ==========================================
-            // 8. 兄弟姊妹與其配偶 (Siblings & Spouses)
-            // ==========================================
+            // 兄弟姊妹
             'ob': ['哥哥', '哥哥'],
             'ob,w': ['大嫂', '大嫂'],
             'lb': ['弟弟', '弟弟'],
@@ -174,9 +132,7 @@
             'ls': ['妹妹', '妹妹'],
             'ls,h': ['妹夫', '妹夫'],
 
-            // ==========================================
-            // 9. 姪/甥輩 (Nephews & Nieces)
-            // ==========================================
+            // 姪甥 (含配偶)
             'ob,s': ['姪子', '姪子'],
             'ob,s,w': ['姪媳婦', '姪媳婦'],
             'ob,d': ['姪女', '姪女'],
@@ -193,133 +149,326 @@
             'ls,s,w': ['外甥媳', '外甥媳'],
             'ls,d': ['外甥女', '外甥女'],
             'ls,d,h': ['外甥女婿', '外甥女婿'],
+            
+            // 姪孫/甥孫 (手足的孫輩)
             'ob,s,s': ['姪孫', '姪孫'],
             'ob,s,d': ['姪孫女', '姪孫女'],
             'ob,d,s': ['外姪孫', '外姪孫'],
+            'ob,d,d': ['外姪孫女', '外姪孫女'],
+            'lb,s,s': ['姪孫', '姪孫'],
+            'lb,s,d': ['姪孫女', '姪孫女'],
+            'lb,d,s': ['外姪孫', '外姪孫'],
+            'lb,d,d': ['外姪孫女', '外姪孫女'],
+            
             'os,s,s': ['外甥孫', '外甥孫'],
-            'os,d,s': ['外甥孫', '外甥孫'],
-            'ob,s,s,s': ['曾姪孫', '曾姪孫'],
+            'os,s,d': ['外甥孫女', '外甥孫女'],
+            'os,d,s': ['姨甥孫', '姨甥孫'],
+            'os,d,d': ['姨甥孫女', '姨甥孫女'],
+            'ls,s,s': ['外甥孫', '外甥孫'],
+            'ls,s,d': ['外甥孫女', '外甥孫女'],
+            'ls,d,s': ['姨甥孫', '姨甥孫'],
+            'ls,d,d': ['姨甥孫女', '姨甥孫女'],
 
-            // ==========================================
-            // 10. 堂表親 (Cousins) 及其配偶
-            // ==========================================
+            // 堂表親 (Cousins)
             'f,ob,s': ['堂哥', '堂哥'],
-            'f,ob,s,w': ['堂嫂', '堂嫂'],
             'f,ob,d': ['堂姐', '堂姐'],
-            'f,ob,d,h': ['堂姐夫', '堂姐夫'],
             'f,lb,s': ['堂弟', '堂弟'],
-            'f,lb,s,w': ['堂弟妹', '堂弟妹'],
             'f,lb,d': ['堂妹', '堂妹'],
-            'f,lb,d,h': ['堂妹夫', '堂妹夫'],
             'f,os,s': ['表哥', '表哥'],
-            'f,os,s,w': ['表嫂', '表嫂'],
             'f,os,d': ['表姐', '表姐'],
-            'f,os,d,h': ['表姐夫', '表姐夫'],
             'f,ls,s': ['表弟', '表弟'],
-            'f,ls,s,w': ['表弟妹', '表弟妹'],
             'f,ls,d': ['表妹', '表妹'],
-            'f,ls,d,h': ['表妹夫', '表妹夫'],
             'm,ob,s': ['表哥', '表哥'],
-            'm,ob,s,w': ['表嫂', '表嫂'],
             'm,ob,d': ['表姐', '表姐'],
-            'm,ob,d,h': ['表姐夫', '表姐夫'],
             'm,lb,s': ['表弟', '表弟'],
-            'm,lb,s,w': ['表弟妹', '表弟妹'],
             'm,lb,d': ['表妹', '表妹'],
-            'm,lb,d,h': ['表妹夫', '表妹夫'],
             'm,os,s': ['表哥', '表哥'],
-            'm,os,s,w': ['表嫂', '表嫂'],
             'm,os,d': ['表姐', '表姐'],
-            'm,os,d,h': ['表姐夫', '表姐夫'],
             'm,ls,s': ['表弟', '表弟'],
-            'm,ls,s,w': ['表弟妹', '表弟妹'],
             'm,ls,d': ['表妹', '表妹'],
-            'm,ls,d,h': ['表妹夫', '表妹夫'],
 
-            // ==========================================
-            // 11. 堂表親的子女 (堂/表姪甥)
-            // ==========================================
+            // 堂表親的子女 (堂表姪甥)
             'f,ob,s,s': ['堂姪', '堂姪'],
             'f,ob,s,d': ['堂姪女', '堂姪女'],
-            'f,lb,s,s': ['堂姪', '堂姪'],
             'f,ob,d,s': ['堂外甥', '堂外甥'],
             'f,ob,d,d': ['堂外甥女', '堂外甥女'],
+            'f,lb,s,s': ['堂姪', '堂姪'],
+            'f,lb,s,d': ['堂姪女', '堂姪女'],
+            'f,lb,d,s': ['堂外甥', '堂外甥'],
+            'f,lb,d,d': ['堂外甥女', '堂外甥女'],
+
             'f,os,s,s': ['表姪', '表姪'],
-            'm,ob,s,s': ['表姪', '表姪'],
-            'm,os,s,s': ['表姪', '表姪'],
+            'f,os,s,d': ['表姪女', '表姪女'],
             'f,os,d,s': ['表外甥', '表外甥'],
+            'f,os,d,d': ['表外甥女', '表外甥女'],
+            'f,ls,s,s': ['表姪', '表姪'],
+            'f,ls,s,d': ['表姪女', '表姪女'],
+            'f,ls,d,s': ['表外甥', '表外甥'],
+            'f,ls,d,d': ['表外甥女', '表外甥女'],
+
+            'm,ob,s,s': ['表姪', '表姪'],
+            'm,ob,s,d': ['表姪女', '表姪女'],
             'm,ob,d,s': ['表外甥', '表外甥'],
+            'm,ob,d,d': ['表外甥女', '表外甥女'],
+            'm,lb,s,s': ['表姪', '表姪'],
+            'm,lb,s,d': ['表姪女', '表姪女'],
+            'm,lb,d,s': ['表外甥', '表外甥'],
+            'm,lb,d,d': ['表外甥女', '表外甥女'],
+            'm,os,s,s': ['表姪', '表姪'],
+            'm,os,s,d': ['表姪女', '表姪女'],
             'm,os,d,s': ['表外甥', '表外甥'],
+            'm,os,d,d': ['表外甥女', '表外甥女'],
+            'm,ls,s,s': ['表姪', '表姪'],
+            'm,ls,s,d': ['表姪女', '表姪女'],
+            'm,ls,d,s': ['表外甥', '表外甥'],
+            'm,ls,d,d': ['表外甥女', '表外甥女'],
 
-            // ==========================================
-            // 12. 上一代的堂表親
-            // ==========================================
-            'f,f,ob,s': ['堂伯/堂叔', '堂伯/堂叔'],
-            'f,f,ob,d': ['堂姑', '堂姑'],
-            'f,f,lb,s': ['堂伯/堂叔', '堂伯/堂叔'],
-            'f,f,lb,d': ['堂姑', '堂姑'],
-            'f,f,os,s': ['表伯/表叔', '表伯/表叔'],
-            'f,f,os,d': ['表姑', '表姑'],
-            'f,f,ls,s': ['表伯/表叔', '表伯/表叔'],
-            'f,f,ls,d': ['表姑', '表姑'],
-            'f,m,ob,s': ['表伯/表叔', '表伯/表叔'],
-            'f,m,ob,d': ['表姑', '表姑'],
-            'f,m,lb,s': ['表伯/表叔', '表伯/表叔'],
-            'f,m,lb,d': ['表姑', '表姑'],
-            'f,m,os,s': ['表伯/表叔', '表伯/表叔'],
-            'f,m,os,d': ['表姑', '表姑'],
-            'f,m,ls,s': ['表伯/表叔', '表伯/表叔'],
-            'f,m,ls,d': ['表姑', '表姑'],
-            'm,f,ob,s': ['表舅', '表舅'],
-            'm,f,ob,d': ['表姨', '表姨'],
-            'm,f,lb,s': ['表舅', '表舅'],
-            'm,f,lb,d': ['表姨', '表姨'],
-            'm,f,os,s': ['表舅', '表舅'],
-            'm,f,os,d': ['表姨', '表姨'],
-            'm,f,ls,s': ['表舅', '表舅'],
-            'm,f,ls,d': ['表姨', '表姨'],
-            'm,m,ob,s': ['表舅', '表舅'],
-            'm,m,ob,d': ['表姨', '表姨'],
-            'm,m,lb,s': ['表舅', '表舅'],
-            'm,m,lb,d': ['表姨', '表姨'],
-            'm,m,os,s': ['表舅', '表舅'],
-            'm,m,os,d': ['表姨', '表姨'],
-            'm,m,ls,s': ['表舅', '表舅'],
-            'm,m,ls,d': ['表姨', '表姨'],
-
-            // ==========================================
-            // 13. 族親
-            // ==========================================
-            'f,f,ob,s,s': ['再從兄弟 (族兄弟)', '再從兄弟 (族兄弟)'],
+            // 配偶的家人
+            'w,f': ['岳父 (泰山)', ''], 
+            'w,m': ['岳母 (泰水)', ''],
+            'h,f': ['', '公公 (翁)'],
+            'h,m': ['', '婆婆 (姑)'],
             
-            // ==========================================
-            // 14. 配偶的家人 (In-laws)
-            // ==========================================
-            'w,f': ['岳父', ''], 
-            'w,m': ['岳母', ''],
-            'w,f,f': ['太岳父', ''], 
-            'w,f,m': ['太岳母', ''],
-            'w,ob': ['大舅子', ''],
-            'w,ob,w': ['大舅嫂', ''],
-            'w,lb': ['小舅子', ''],
-            'w,lb,w': ['小舅弟妹', ''],
-            'w,os': ['大姨子', ''],
+            'w,f,ob': ['岳伯父 (妻伯父)', ''],
+            'w,f,lb': ['岳叔父 (妻叔父)', ''],
+            'w,f,os': ['岳姑媽 (妻姑媽)', ''],
+            'w,f,ls': ['岳姑媽 (妻姑媽)', ''],
+            'w,m,ob': ['岳舅父 (妻舅)', ''],
+            'w,m,lb': ['岳舅父 (妻舅)', ''],
+            'w,m,os': ['岳姨媽 (妻姨)', ''],
+            'w,m,ls': ['岳姨媽 (妻姨)', ''],
+            
+            'h,f,ob': ['', '伯翁 (公伯)'],
+            'h,f,lb': ['', '叔翁 (公叔)'],
+            'h,f,os': ['', '姑翁 (公姑)'],
+            'h,f,ls': ['', '姑翁 (公姑)'],
+            'h,m,ob': ['', '舅翁 (公舅)'],
+            'h,m,lb': ['', '舅翁 (公舅)'],
+            'h,m,os': ['', '姨翁 (公姨)'],
+            'h,m,ls': ['', '姨翁 (公姨)'],
+
+            'w,ob': ['大舅子 (內兄)', ''],
+            'w,ob,w': ['大舅嫂 (內嫂)', ''],
+            'w,ob,s': ['內姪', ''],
+            'w,ob,d': ['內姪女', ''],
+            
+            'w,lb': ['小舅子 (內弟)', ''],
+            'w,lb,w': ['小舅弟妹 (內弟婦)', ''],
+            'w,lb,s': ['內姪', ''],
+            'w,lb,d': ['內姪女', ''],
+
+            'w,os': ['大姨子 (姨姊)', ''],
             'w,os,h': ['連襟 (襟兄)', ''],
-            'w,ls': ['小姨子', ''],
+            'w,os,s': ['姨甥', ''],
+            'w,os,d': ['姨甥女', ''],
+            
+            'w,ls': ['小姨子 (姨妹)', ''],
             'w,ls,h': ['連襟 (襟弟)', ''],
-            'h,f': ['', '公公'],
-            'h,m': ['', '婆婆'],
-            'h,f,f': ['', '祖翁 (太公)'],
-            'h,f,m': ['', '祖婆 (太婆)'],
-            'h,ob': ['', '大伯'],
+            'w,ls,s': ['姨甥', ''],
+            'w,ls,d': ['姨甥女', ''],
+
+            'h,ob': ['', '大伯 (夫兄)'],
             'h,ob,w': ['', '妯娌 (大嫂)'],
-            'h,lb': ['', '小叔'],
+            'h,ob,s': ['', '姪子 (夫之姪)'],
+            'h,ob,d': ['', '姪女 (夫之姪)'],
+
+            'h,lb': ['', '小叔 (夫弟)'],
             'h,lb,w': ['', '妯娌 (弟妹)'],
-            'h,os': ['', '大姑'],
+            'h,lb,s': ['', '姪子 (夫之姪)'],
+            'h,lb,d': ['', '姪女 (夫之姪)'],
+
+            'h,os': ['', '大姑 (夫姊)'],
             'h,os,h': ['', '大姑丈 (姊夫)'],
-            'h,ls': ['', '小姑'],
+            'h,os,s': ['', '外甥 (夫之甥)'],
+            'h,os,d': ['', '外甥女 (夫之甥)'],
+
+            'h,ls': ['', '小姑 (夫妹)'],
             'h,ls,h': ['', '小姑丈 (妹夫)'],
+            'h,ls,s': ['', '外甥 (夫之甥)'],
+            'h,ls,d': ['', '外甥女 (夫之甥)'],
+
+            's,w,f': ['親家公', '親家公'],
+            's,w,m': ['親家母', '親家母'],
+            'd,h,f': ['親家公', '親家公'],
+            'd,h,m': ['親家母', '親家母'],
         };
+
+        function simplifyAtoms(atoms) {
+            const resolved = [];
+            for (let atom of atoms) {
+                if (atom === 'w') { 
+                    const last = resolved[resolved.length - 1];
+                    if (last === 'f') { 
+                        resolved.pop();
+                        resolved.push('m');
+                    } else if (last === 'm') { 
+                    } else {
+                        resolved.push('w');
+                    }
+                } else if (atom === 'h') { 
+                    const last = resolved[resolved.length - 1];
+                    if (last === 'm') { 
+                        resolved.pop();
+                        resolved.push('f');
+                    } else if (last === 'f') {
+                    } else {
+                        resolved.push('h');
+                    }
+                } else {
+                    resolved.push(atom);
+                }
+            }
+            return resolved;
+        }
+
+        function getDynamicRelationship(atoms, myGender) {
+            const len = atoms.length;
+            
+            // 0. 直系長輩保底
+            const isAllAncestors = atoms.every(a => a === 'f' || a === 'm');
+            if (isAllAncestors && len >= 3) {
+                const lastGender = atoms[len - 1];
+                const suffix = lastGender === 'm' ? '母' : '父';
+                const isMaternal = atoms[0] === 'm';
+                const prefix = isMaternal ? '外' : '';
+
+                if (len === 3) return prefix + '曾祖' + suffix; 
+                if (len === 4) return prefix + '高祖' + suffix;
+                if (len === 5) return prefix + '天祖' + suffix;
+                if (len === 6) return prefix + '烈祖' + suffix;
+            }
+
+            // 1. 父母的兄弟姊妹 (len=3)
+            if (len === 3) {
+                const [p, sib1, sib2] = atoms;
+                
+                if ((p === 'f' || p === 'm') && ['ob','lb','os','ls'].includes(sib1) && ['ob','lb','os','ls'].includes(sib2)) {
+                    if (p === 'f') {
+                        if (sib2.includes('b')) return '伯父/叔叔';
+                        if (sib2.includes('s')) return '姑姑';
+                    } else if (p === 'm') {
+                        if (sib2.includes('b')) return '舅舅';
+                        if (sib2.includes('s')) return '阿姨';
+                    }
+                }
+
+                if (['f','m'].includes(p) && ['f','m'].includes(sib1) && ['ob','lb','os','ls'].includes(sib2)) {
+                    const g1 = p;
+                    const g2 = sib1; 
+                    const sib = sib2;
+                    
+                    if (g1 === 'f' && g2 === 'f') { 
+                        if (sib.includes('b')) return '伯公/叔公';
+                        return '姑婆';
+                    }
+                    if (g1 === 'f' && g2 === 'm') { 
+                        if (sib.includes('b')) return '舅公';
+                        return '姨婆';
+                    }
+                    if (g1 === 'm' && g2 === 'f') { 
+                        if (sib.includes('b')) return '外伯公/外叔公';
+                        return '外姑婆';
+                    }
+                    if (g1 === 'm' && g2 === 'm') { 
+                        if (sib.includes('b')) return '外舅公';
+                        return '外姨婆';
+                    }
+                }
+            }
+
+            // 1.5 祖父母的兄弟姊妹的兄弟姊妹 (Grandparents' Siblings' Siblings) - 修復: 外公的姐姐的弟弟
+            if (len === 4) {
+                const [g1, g2, sib1, sib2] = atoms;
+                const isGrandparent = ['f', 'm'].includes(g1) && ['f', 'm'].includes(g2);
+                const isSiblingChain = ['ob', 'lb', 'os', 'ls'].includes(sib1) && ['ob', 'lb', 'os', 'ls'].includes(sib2);
+
+                if (isGrandparent && isSiblingChain) {
+                    const lastIsMale = sib2.includes('b');
+                    if (g1 === 'f' && g2 === 'f') return lastIsMale ? '伯公/叔公 (或 爺爺)' : '姑婆';
+                    if (g1 === 'f' && g2 === 'm') return lastIsMale ? '舅公' : '姨婆';
+                    if (g1 === 'm' && g2 === 'f') return lastIsMale ? '外伯公/外叔公 (或 外公)' : '外姑婆';
+                    if (g1 === 'm' && g2 === 'm') return lastIsMale ? '外舅公' : '外姨婆';
+                }
+            }
+
+            // 2. 父母的表/堂親 (len=4)
+            if (len === 4) {
+                const [g1, g2, sib, child] = atoms;
+                const isGrandparent = (g1==='f'||g1==='m') && (g2==='f'||g2==='m');
+                const isSibling = ['ob','lb','os','ls'].includes(sib);
+                const isChild = ['s','d'].includes(child);
+
+                if (isGrandparent && isSibling && isChild) {
+                    const isTang = (g1==='f' && g2==='f' && (sib==='ob'||sib==='lb') && child==='s');
+                    const isPaternal = (g1 === 'f'); 
+                    
+                    let suffix = '';
+                    if (isPaternal) {
+                        if (child === 's') suffix = '伯/叔'; else suffix = '姑';
+                    } else { 
+                        if (child === 's') suffix = '舅'; else suffix = '姨';
+                    }
+
+                    if (isTang) return `堂${suffix}`;
+                    return `表${suffix}`;
+                }
+                
+                if ((g1==='f'||g1==='m') && isSibling && isChild && ['s','d'].includes(atoms[3])) {
+                    const parent = g1;
+                    const sibling = g2; 
+                    const cousin = sib; 
+                    const childOfCousin = child; 
+                    
+                    const isTangBase = (parent==='f' && (sibling==='ob'||sibling==='lb') && cousin==='s');
+                    
+                    let suffix = '';
+                    if (cousin === 's') { 
+                        suffix = (childOfCousin === 's') ? '姪' : '姪女';
+                    } else { 
+                        suffix = (childOfCousin === 's') ? '外甥' : '外甥女';
+                    }
+                    
+                    if (isTangBase) return `堂${suffix}`;
+                    return `表${suffix}`;
+                }
+            }
+
+            // 3. 同輩表親 (len=5)
+            if (len === 5) {
+                const [g1, g2, sib, c1, c2] = atoms;
+                const isGrandparent = (g1==='f'||g1==='m') && (g2==='f'||g2==='m');
+                const isSibling = ['ob','lb','os','ls'].includes(sib);
+                
+                if (isGrandparent && isSibling && ['s','d'].includes(c1) && ['s','d'].includes(c2)) {
+                    const isTang = (g1==='f' && g2==='f' && (sib==='ob'||sib==='lb') && c1==='s');
+                    let suffix = '';
+                    if (c2 === 's') suffix = '兄弟'; 
+                    if (c2 === 'd') suffix = '姊妹';
+
+                    if (isTang) return `再從${suffix}`;
+                    return `表${suffix}`;
+                }
+            }
+
+            // 4. 下一代表親 (len=6)
+            if (len === 6) {
+                const [g1, g2, sib, c1, c2, c3] = atoms;
+                if ((g1==='f'||g1==='m') && (g2==='f'||g2==='m') && ['ob','lb','os','ls'].includes(sib)) {
+                     const isTangBase = (g1==='f' && g2==='f' && (sib==='ob'||sib==='lb') && c1==='s');
+                     let suffix = '';
+                     if (c2 === 's') { 
+                         suffix = (c3 === 's') ? '姪子' : '姪女';
+                     } else { 
+                         suffix = (c3 === 's') ? '外甥' : '外甥女';
+                     }
+
+                     if (isTangBase) return `再從${suffix}`;
+                     return `表${suffix}`;
+                }
+            }
+
+            return null;
+        }
 
         function KinshipCalculator() {
             const [myGender, setMyGender] = useState(1); // 1: Male, 0: Female
@@ -327,31 +476,37 @@
             const [result, setResult] = useState('我');
             const [displayChain, setDisplayChain] = useState('我');
 
-            // 按鈕定義
+            const speak = (text) => {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'zh-TW';
+                    utterance.rate = 1.0;
+                    window.speechSynthesis.speak(utterance);
+                }
+            };
+
             const buttons = [
-                // Generation +2
-                { label: '祖父', code: 'f,f', style: 'bg-red-100 text-red-900 border-red-200' },
-                { label: '祖母', code: 'f,m', style: 'bg-red-100 text-red-900 border-red-200' },
-                { label: '外公', code: 'm,f', style: 'bg-red-100 text-red-900 border-red-200' },
-                { label: '外婆', code: 'm,m', style: 'bg-red-100 text-red-900 border-red-200' },
+                { label: '祖父', code: 'f,f', style: 'bg-stone-200 text-stone-700 shadow-[0_4px_0_rgb(168,162,158)]' },
+                { label: '祖母', code: 'f,m', style: 'bg-stone-200 text-stone-700 shadow-[0_4px_0_rgb(168,162,158)]' },
+                { label: '外公', code: 'm,f', style: 'bg-stone-200 text-stone-700 shadow-[0_4px_0_rgb(168,162,158)]' },
+                { label: '外婆', code: 'm,m', style: 'bg-stone-200 text-stone-700 shadow-[0_4px_0_rgb(168,162,158)]' },
                 
-                // Generation +1 & 0 (Spouse)
-                { label: '父', code: 'f', style: 'bg-red-100 text-red-900 border-red-200' },
-                { label: '母', code: 'm', style: 'bg-red-100 text-red-900 border-red-200' },
-                { label: '夫', code: 'h', style: 'bg-orange-100 text-orange-900 border-orange-200' },
-                { label: '妻', code: 'w', style: 'bg-orange-100 text-orange-900 border-orange-200' },
-
-                // Generation 0 (Siblings)
-                { label: '兄', code: 'ob', style: 'bg-yellow-50 text-yellow-900 border-yellow-200' },
-                { label: '姐', code: 'os', style: 'bg-yellow-50 text-yellow-900 border-yellow-200' },
-                { label: '弟', code: 'lb', style: 'bg-yellow-50 text-yellow-900 border-yellow-200' },
-                { label: '妹', code: 'ls', style: 'bg-yellow-50 text-yellow-900 border-yellow-200' },
-
-                // Generation -1 & -2
-                { label: '子', code: 's', style: 'bg-green-50 text-green-900 border-green-200' },
-                { label: '女', code: 'd', style: 'bg-green-50 text-green-900 border-green-200' },
-                { label: '孫子', code: 's,s', style: 'bg-green-50 text-green-900 border-green-200' },
-                { label: '孫女', code: 's,d', style: 'bg-green-50 text-green-900 border-green-200' },
+                { label: '父', speakLabel: '父親', code: 'f', style: 'bg-stone-300 text-stone-800 font-bold shadow-[0_4px_0_rgb(168,162,158)]' },
+                { label: '母', speakLabel: '母親', code: 'm', style: 'bg-stone-300 text-stone-800 font-bold shadow-[0_4px_0_rgb(168,162,158)]' },
+                { label: '夫', speakLabel: '丈夫', code: 'h', style: 'bg-orange-200 text-orange-900 shadow-[0_4px_0_rgb(251,146,60)]' },
+                { label: '妻', speakLabel: '妻子', code: 'w', style: 'bg-orange-200 text-orange-900 shadow-[0_4px_0_rgb(251,146,60)]' },
+                
+                { label: '兄', speakLabel: '哥哥', code: 'ob', style: 'bg-stone-200 text-stone-700 shadow-[0_4px_0_rgb(168,162,158)]' },
+                { label: '姐', speakLabel: '姐姐', code: 'os', style: 'bg-stone-200 text-stone-700 shadow-[0_4px_0_rgb(168,162,158)]' },
+                { label: '弟', speakLabel: '弟弟', code: 'lb', style: 'bg-stone-200 text-stone-700 shadow-[0_4px_0_rgb(168,162,158)]' },
+                { label: '妹', speakLabel: '妹妹', code: 'ls', style: 'bg-stone-200 text-stone-700 shadow-[0_4px_0_rgb(168,162,158)]' },
+                
+                { label: '子', speakLabel: '兒子', code: 's', style: 'bg-stone-200 text-stone-700 shadow-[0_4px_0_rgb(168,162,158)]' },
+                { label: '女', speakLabel: '女兒', code: 'd', style: 'bg-stone-200 text-stone-700 shadow-[0_4px_0_rgb(168,162,158)]' },
+                
+                { label: '孫子', code: 's,s', style: 'bg-stone-200 text-stone-700 shadow-[0_4px_0_rgb(168,162,158)]' },
+                { label: '孫女', code: 's,d', style: 'bg-stone-200 text-stone-700 shadow-[0_4px_0_rgb(168,162,158)]' },
             ];
 
             const codeToName = {
@@ -366,28 +521,26 @@
                 calculate();
             }, [chain, myGender]);
 
-            const handlePush = (code) => {
-                if (chain.length >= 8) {
-                    alert("太遠了啦！這已經超出運算範圍了 🤯");
-                    return;
-                }
+            const handlePush = (code, label) => {
+                const textToSpeak = chain.length > 0 ? "的" + label : label;
+                speak(textToSpeak);
+
+                if (chain.length >= 8) return; 
                 if (chain.length === 0) {
-                    if (myGender === 1 && code === 'h') return alert("男生通常不會有丈夫喔！");
-                    if (myGender === 0 && code === 'w') return alert("女生通常不會有妻子喔！");
+                    if (myGender === 1 && code === 'h') return;
+                    if (myGender === 0 && code === 'w') return;
                 }
                 const last = chain[chain.length - 1];
-                if ((last === 'h' || last === 'w') && (code === 'h' || code === 'w')) {
-                    return; 
-                }
+                if ((last === 'h' || last === 'w') && (code === 'h' || code === 'w')) return; 
+                
                 setChain([...chain, code]);
             };
 
-            const handlePop = () => {
-                setChain(chain.slice(0, -1));
-            };
+            const handlePop = () => setChain(chain.slice(0, -1));
 
             const handleReset = () => {
                 setChain([]);
+                speak("歸零");
             };
 
             const calculate = () => {
@@ -397,27 +550,44 @@
                     return;
                 }
 
+                const rawKey = chain.join(',');
+                let normalizedAtoms = rawKey.split(',');
+
+                normalizedAtoms = simplifyAtoms(normalizedAtoms);
+                const simplifiedKey = normalizedAtoms.join(',');
+
                 const chainStr = chain.map(c => codeToName[c] || c).join(' 的 ');
                 setDisplayChain(chainStr);
 
-                const key = chain.join(',');
-                const found = RELATIONSHIP_DATA[key];
+                let found = RELATIONSHIP_DATA[simplifiedKey];
+                if (!found) {
+                    found = RELATIONSHIP_DATA[rawKey];
+                }
 
                 if (found) {
-                    let title = '';
-                    if (found.length === 1) {
-                        title = found[0];
-                    } else {
-                        title = myGender === 1 ? found[0] : found[1];
-                    }
-                    setResult(title || '無特別稱謂 / 隨孩子稱呼');
-                } else {
-                    if (chain.length > 5) {
-                        setResult('🤯 關係太遠，建議直接叫名字或問長輩');
-                    } else {
-                        setResult('🤔 好像有點複雜，試試拆開算？');
+                    const title = (found.length === 1) ? found[0] : (myGender === 1 ? found[0] : found[1]);
+                    if (title) {
+                        setResult(title);
+                        return;
                     }
                 }
+
+                const dynamicTitle = getDynamicRelationship(normalizedAtoms, myGender);
+                if (dynamicTitle) {
+                    setResult(dynamicTitle);
+                    return;
+                }
+
+                if (normalizedAtoms.length > 6) {
+                    setResult('關係太遠');
+                } else {
+                    setResult('未知關係 (建議拆解查詢)');
+                }
+            };
+
+            const handleResultSpeak = () => {
+                const textToSpeak = result.split('(')[0].split('/')[0].replace(' ', '');
+                speak(textToSpeak);
             };
 
             const copyToClipboard = () => {
@@ -428,73 +598,58 @@
                 textarea.select();
                 try {
                     document.execCommand('copy');
-                    alert('已複製結果！');
-                } catch (err) {
-                    console.error('Copy failed');
-                }
+                    speak("已複製");
+                } catch (err) {}
                 document.body.removeChild(textarea);
             };
 
-            return React.createElement("div", { className: "min-h-screen bg-stone-100 flex items-center justify-center p-4 font-sans text-stone-800" },
-                React.createElement("div", { className: "w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-red-500" },
-                    // Header
-                    React.createElement("div", { className: "bg-red-600 p-4 text-center relative" },
-                        React.createElement("h1", { className: "text-xl font-bold text-white tracking-widest" }, "🧧 親戚稱謂計算機 🧧"),
-                        React.createElement("div", { className: "absolute top-0 right-0 p-1 opacity-20" },
-                            React.createElement(User, { size: 64, color: "white" })
+            return React.createElement("div", { className: "min-h-screen bg-stone-200 flex items-center justify-center p-4 font-sans text-stone-800" },
+                React.createElement("div", { className: "w-full max-w-sm bg-red-700 rounded-3xl p-5 shadow-2xl border-b-8 border-red-900 relative" },
+                    React.createElement("div", { className: "flex justify-between items-center mb-4 px-1" },
+                        React.createElement("div", { className: "flex items-center gap-2 text-red-100/80" },
+                            React.createElement(Calculator, { size: 24 }),
+                            React.createElement("span", { className: "font-bold tracking-widest text-2xl uppercase" }, "親戚稱謂計算機")
+                        ),
+                        React.createElement("div", { className: "flex gap-1" },
+                            React.createElement("div", { className: "w-8 h-4 bg-stone-800/30 rounded" }),
+                            React.createElement("div", { className: "w-8 h-4 bg-stone-800/30 rounded" }),
+                            React.createElement("div", { className: "w-8 h-4 bg-stone-800/30 rounded" })
                         )
                     ),
-                    // Display Screen
-                    React.createElement("div", { className: "bg-stone-50 p-6 flex flex-col gap-2 border-b-2 border-red-100" },
-                        React.createElement("div", { className: "flex justify-between items-center text-xs text-stone-400 font-medium uppercase tracking-wider" },
-                            React.createElement("span", null, `關係鏈 (${chain.length} 層)`),
-                            React.createElement("button", { 
-                                onClick: () => setMyGender(myGender === 1 ? 0 : 1),
-                                className: "flex items-center gap-1 bg-white border border-stone-200 px-2 py-1 rounded-full text-stone-600 hover:bg-stone-100 transition-colors"
-                            },
-                                React.createElement(User, { size: 12 }),
-                                `我是：${myGender === 1 ? '男生 👦🏻' : '女生 👧🏻'}`
+                    React.createElement("div", { className: "bg-[#9ea792] p-4 rounded-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)] mb-5 border-4 border-stone-600/10" },
+                        React.createElement("div", { className: "flex justify-between items-center text-xs text-stone-700 font-mono mb-1 opacity-70" },
+                            React.createElement("span", null, `RELATION [${chain.length}]`),
+                            React.createElement("div", { className: "flex bg-stone-700/10 rounded-lg p-1 gap-1" },
+                                React.createElement("button", { 
+                                    onClick: () => { setMyGender(1); speak("我是男生"); },
+                                    className: `px-3 py-1 rounded-md text-xs font-bold transition-all ${myGender === 1 ? 'bg-blue-600 text-white shadow-sm' : 'text-stone-500 hover:bg-stone-600/10'}`
+                                }, "男生"),
+                                React.createElement("button", { 
+                                    onClick: () => { setMyGender(0); speak("我是女生"); },
+                                    className: `px-3 py-1 rounded-md text-xs font-bold transition-all ${myGender === 0 ? 'bg-pink-500 text-white shadow-sm' : 'text-stone-500 hover:bg-stone-600/10'}`
+                                }, "女生")
                             )
                         ),
-                        React.createElement("div", { className: "min-h-[3rem] text-stone-500 text-sm break-words leading-relaxed font-medium" },
-                            displayChain
-                        ),
-                        React.createElement("div", { className: "flex items-end justify-between mt-2" },
-                            React.createElement("div", { className: "text-xs text-stone-400 font-bold mb-1" }, "稱呼"),
-                            React.createElement("div", { className: "text-3xl font-bold text-red-600 break-words text-right flex-1 ml-4 leading-tight" },
-                                result
-                            )
-                        )
+                        React.createElement("div", { className: "min-h-[1.5rem] text-stone-800 text-sm break-words leading-tight font-mono mb-2 text-right overflow-hidden" }, displayChain),
+                        React.createElement("div", { className: "text-3xl font-bold text-black text-right lcd-text tracking-tighter" }, result)
                     ),
-                    // Controls Bar
-                    React.createElement("div", { className: "flex p-2 bg-stone-100 gap-2" },
-                        React.createElement("button", {
-                            onClick: handleReset,
-                            className: "flex-1 py-3 rounded-xl bg-stone-200 text-stone-600 font-bold hover:bg-stone-300 active:scale-95 transition-all flex justify-center items-center gap-2"
-                        }, React.createElement(RotateCcw, { size: 18 }), "重置"),
-                        React.createElement("button", {
-                            onClick: handlePop,
-                            className: "flex-1 py-3 rounded-xl bg-stone-200 text-stone-600 font-bold hover:bg-stone-300 active:scale-95 transition-all flex justify-center items-center gap-2"
-                        }, React.createElement(ArrowLeft, { size: 18 }), "刪除")
+                    React.createElement("div", { className: "grid grid-cols-4 gap-3 mb-3" },
+                        React.createElement("button", { onClick: handleReset, className: "h-12 rounded-lg bg-red-400 text-white font-bold text-sm shadow-[0_4px_0_rgb(185,28,28)] btn-press flex items-center justify-center transition-all active:translate-y-1 active:shadow-none" }, "AC"),
+                        React.createElement("button", { onClick: handlePop, className: "h-12 rounded-lg bg-red-400 text-white font-bold text-sm shadow-[0_4px_0_rgb(185,28,28)] btn-press flex items-center justify-center transition-all active:translate-y-1 active:shadow-none" }, "DEL"),
+                        React.createElement("button", { onClick: copyToClipboard, className: "h-12 rounded-lg bg-stone-400 text-white font-bold text-sm shadow-[0_4px_0_rgb(87,83,78)] btn-press flex items-center justify-center transition-all active:translate-y-1 active:shadow-none col-span-2" }, "複製 COPY")
                     ),
-                    // Keypad
-                    React.createElement("div", { className: "p-4 bg-white" },
-                        React.createElement("div", { className: "grid grid-cols-4 gap-2" },
-                            buttons.map((btn) => (
-                                React.createElement("button", {
-                                    key: btn.label,
-                                    onClick: () => handlePush(btn.code),
-                                    className: `${btn.style} h-14 rounded-xl font-bold text-base shadow-sm border-b-4 active:border-b-0 active:translate-y-1 transition-all flex items-center justify-center p-1`
-                                }, btn.label)
-                            ))
-                        ),
+                    React.createElement("div", { className: "grid grid-cols-4 gap-3" },
+                        buttons.map((btn) => (
+                            React.createElement("button", {
+                                key: btn.label,
+                                onClick: () => handlePush(btn.code, btn.speakLabel || btn.label),
+                                className: `${btn.style} h-14 rounded-lg font-bold text-lg btn-press flex items-center justify-center transition-all active:translate-y-1 active:shadow-none`
+                            }, btn.label)
+                        )),
                         React.createElement("button", {
-                            onClick: copyToClipboard,
-                            className: "w-full mt-4 bg-red-500 text-white font-bold py-3 rounded-2xl shadow-lg shadow-red-200 hover:bg-red-600 active:scale-95 transition-all flex justify-center items-center gap-2"
-                        }, React.createElement(Copy, { size: 18 }), "複製結果")
-                    ),
-                    React.createElement("div", { className: "bg-stone-50 p-2 text-center text-xs text-stone-400" },
-                        "過年求生指南 • 祝您新年快樂"
+                            onClick: handleResultSpeak,
+                            className: "col-span-4 mt-2 h-16 rounded-xl bg-yellow-400 text-yellow-900 font-bold text-xl shadow-[0_4px_0_rgb(202,138,4)] btn-press flex items-center justify-center gap-3 transition-all active:translate-y-1 active:shadow-none"
+                        }, React.createElement(Volume2, { size: 24 }), "＝ 念出結果")
                     )
                 )
             );
